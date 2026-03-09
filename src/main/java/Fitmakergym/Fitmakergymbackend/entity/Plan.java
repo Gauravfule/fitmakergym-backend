@@ -17,6 +17,7 @@ public class Plan {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    
     // Plan name (PRO, CUSTOM, BEGINNER)
     private String name;
 
