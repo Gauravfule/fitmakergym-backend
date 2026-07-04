@@ -1,23 +1,28 @@
 package Fitmakergym.Fitmakergymbackend.entity;
 
-import Fitmakergym.Fitmakergymbackend.entity.Plan;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDate;
+
 @Entity
+@Table(name = "revenues")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class PlanFeature {
+@Builder
+public class Revenue {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String feature;
+    private Double amount;
 
-    @ManyToOne
-    @JoinColumn(name = "plan_id")
-    private Plan plan;
+    private String memberName;
+
+    private String membershipPlan;
+
+    private LocalDate paymentDate;
 }

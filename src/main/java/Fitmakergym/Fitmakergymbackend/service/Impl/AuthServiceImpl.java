@@ -12,6 +12,9 @@ import Fitmakergym.Fitmakergymbackend.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.File;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -22,31 +25,85 @@ public class AuthServiceImpl implements AuthService {
     private final JwtTokenProvider jwtTokenProvider;
 
     @Override
-    public AuthResponse register(RegisterRequest request) {
+    public AuthResponse register(
+            String name,
+            String email,
+            String phoneNo,
+            String password,
+            String confirmPassword,
+            MultipartFile image
+    ) {
 
-        if (!request.getPassword().equals(request.getConfirmPassword())) {
+        if (!password.equals(confirmPassword)) {
             throw new RuntimeException("Passwords do not match");
         }
 
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("Email already exists");
         }
 
-        User user = new User();
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
-        user.setPhoneNo(request.getPhoneNo());
+        if (userRepository.existsByPhoneNo(phoneNo)) {
+            throw new RuntimeException("Phone number already exists");
+        }
 
-        // 🔐 VERY IMPORTANT — ENCODE PASSWORD
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        // 👇 ADD THIS BLOCK HERE
+        String imageUrl = null;
+
+        try {
+
+            if (image != null && !image.isEmpty()) {
+
+                String uploadDir =
+                        System.getProperty("user.dir")
+                                + "/uploads/";
+
+                File dir = new File(uploadDir);
+
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+
+                String fileName =
+                        UUID.randomUUID()
+                                + "_"
+                                + image.getOriginalFilename();
+
+                image.transferTo(
+                        new File(uploadDir + fileName)
+                );
+
+                imageUrl =
+                        "http://localhost:8081/uploads/"
+                                + fileName;
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException("Image upload failed");
+        }
+
+        // 👇 KEEP User creation below this
+        User user = new User();
+
+        user.setName(name);
+        user.setEmail(email);
+        user.setPhoneNo(phoneNo);
+
+        user.setPassword(
+                passwordEncoder.encode(password)
+        );
+
+        // 👇 SAVE IMAGE URL
+        user.setProfileImage(imageUrl);
 
         user.setRole("USER");
 
         userRepository.save(user);
 
-        return new AuthResponse("User registered successfully","USER");
+        return new AuthResponse(
+                "User registered successfully",
+                "USER"
+        );
     }
-
     @Override
     public AuthResponse login(LoginRequest request) {
 
@@ -69,7 +126,17 @@ public class AuthServiceImpl implements AuthService {
             throw new RuntimeException("Invalid password");
         }
 
-        return new AuthResponse("Login successful",user.getRole());
+        AuthResponse response = new AuthResponse(
+                "Login successful",
+                user.getRole()
+        );
+
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+        response.setPhone(user.getPhoneNo());
+        response.setProfileImage(user.getProfileImage());
+
+        return response;
     }
 
     @Override
@@ -90,6 +157,9 @@ public class AuthServiceImpl implements AuthService {
 
         if (request.getPhoneNo() != null) {
             user.setPhoneNo(request.getPhoneNo());
+        }
+        if (request.getProfileImage() != null) {
+            user.setProfileImage(request.getProfileImage());
         }
 
         userRepository.save(user);
@@ -114,4 +184,5 @@ public class AuthServiceImpl implements AuthService {
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
     }
+
 }

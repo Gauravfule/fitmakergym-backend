@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.File;
+import java.util.UUID;
 
 import java.security.Principal;
 
@@ -21,10 +24,29 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
-        return ResponseEntity.ok(authService.register(request));
-    }
+    public ResponseEntity<?> register(
 
+            @RequestParam String name,
+            @RequestParam String email,
+            @RequestParam String phoneNo,
+            @RequestParam String password,
+            @RequestParam String confirmPassword,
+
+            @RequestParam(value = "image", required = false)
+            MultipartFile image
+    ) {
+
+        return ResponseEntity.ok(
+                authService.register(
+                        name,
+                        email,
+                        phoneNo,
+                        password,
+                        confirmPassword,
+                        image
+                )
+        );
+    }
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
@@ -53,6 +75,27 @@ public class AuthController {
     ) {
         authService.changePassword(email, request);
         return ResponseEntity.ok("Password updated successfully");
+    }
+
+    @GetMapping("/profile")
+    public ResponseEntity<?> getUserProfile(
+            @RequestParam String email
+    ) {
+        return ResponseEntity.ok(
+                authService.getProfile(email)
+        );
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<?> updateUserProfile(
+            @RequestParam String email,
+            @RequestBody ProfileRequest request
+    ) {
+        authService.updateProfile(email, request);
+
+        return ResponseEntity.ok(
+                "Profile Updated Successfully"
+        );
     }
 
 }

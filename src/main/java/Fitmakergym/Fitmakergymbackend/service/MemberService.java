@@ -9,4 +9,7 @@ public interface MemberService {
     Member registerMember(MemberRequest request);
     List<Member> getAllMembers();
     List<Member> searchMembersByName(String name);
+    Member getMemberByEmail(String email);
+    void deleteMember(Long id);
+    void joinPlan(String email, String planName);
 }

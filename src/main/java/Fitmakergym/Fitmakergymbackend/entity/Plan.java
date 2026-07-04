@@ -17,7 +17,7 @@ public class Plan {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    
+
     // Plan name (PRO, CUSTOM, BEGINNER)
     private String name;
 
@@ -33,6 +33,6 @@ public class Plan {
     // Popular plan highlight
     private boolean highlight;
 
-    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL)
-    private List<PlanFeature> features;
+    @ElementCollection
+    private List<String> features;
 }

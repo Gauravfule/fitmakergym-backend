@@ -1,5 +1,6 @@
 package Fitmakergym.Fitmakergymbackend.controller;
 
+import Fitmakergym.Fitmakergymbackend.dto.request.JoinPlanRequest;
 import Fitmakergym.Fitmakergymbackend.dto.request.MemberRequest;
 import Fitmakergym.Fitmakergymbackend.entity.Member;
 import Fitmakergym.Fitmakergymbackend.service.MemberService;
@@ -33,6 +34,40 @@ public class MemberController {
     public ResponseEntity<List<Member>> searchMembers(@RequestParam String name) {
         return ResponseEntity.ok(
                 memberService.searchMembersByName(name)
+        );
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteMember(
+            @PathVariable Long id
+    ) {
+
+        memberService.deleteMember(id);
+
+        return ResponseEntity.ok(
+                "Member deleted successfully"
+        );
+    }
+    @GetMapping("/email")
+    public ResponseEntity<Member> getMemberByEmail(
+            @RequestParam String email
+    ) {
+
+        return ResponseEntity.ok(
+                memberService.getMemberByEmail(email)
+        );
+    }
+    @PostMapping("/join-plan")
+    public ResponseEntity<String> joinPlan(
+            @RequestBody JoinPlanRequest request
+    ) {
+
+        memberService.joinPlan(
+                request.getEmail(),
+                request.getPlanName()
+        );
+
+        return ResponseEntity.ok(
+                "Membership activated successfully"
         );
     }
 }
